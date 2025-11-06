@@ -5,9 +5,7 @@ import { ID, InputFile, Query } from "node-appwrite";
 import {
   BUCKET_ID,
   DATABASE_ID,
-  ENDPOINT,
   PATIENT_TABLE_ID,
-  PROJECT_ID,
   databases,
   storage,
   users,
@@ -79,11 +77,8 @@ export const registerPatient = async ({
       PATIENT_TABLE_ID!,
       ID.unique(),
       {
-        identificationDocumentId: file?.$id ? file.$id : null,
-        identificationDocumentUrl: file?.$id
-          ? `${ENDPOINT}/storage/buckets/${BUCKET_ID}/files/${file.$id}/view??project=${PROJECT_ID}`
-          : null,
         ...patient,
+        gender: patient.gender?.toLowerCase() as Gender,
       }
     );
 
@@ -102,7 +97,12 @@ export const getPatient = async (userId: string) => {
       [Query.equal("userId", [userId])]
     );
 
-    return parseStringify(patients.documents[0]);
+    const patient = patients.documents[0];
+    if (!patient) {
+      return null;
+    }
+
+    return parseStringify(patient);
   } catch (error) {
     console.error(
       "An error occurred while retrieving the patient details:",
